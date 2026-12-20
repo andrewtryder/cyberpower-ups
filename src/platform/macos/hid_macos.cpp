@@ -126,7 +126,6 @@ class HidTransport : public Transport {
   }
 
  private:
-
   void dump_read_diagnostics(const Readings& readings, Status& status) {
     CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.05, false);
     if (last_report_len_ > 0) {

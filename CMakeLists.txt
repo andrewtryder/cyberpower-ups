@@ -206,7 +206,10 @@ if(BUILD_TESTING)
     set_tests_properties(fixture_schema PROPERTIES
       ENVIRONMENT "CPUPS_FIXTURES_DIR=${CMAKE_CURRENT_SOURCE_DIR}/fixtures"
     )
-    add_test(NAME pkgconfig_reloc COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pkgconfig_reloc.py)
+    find_program(PKG_CONFIG_EXECUTABLE NAMES pkg-config)
+    if(PKG_CONFIG_EXECUTABLE)
+      add_test(NAME pkgconfig_reloc COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pkgconfig_reloc.py)
+    endif()
   endif()
 endif()
 
