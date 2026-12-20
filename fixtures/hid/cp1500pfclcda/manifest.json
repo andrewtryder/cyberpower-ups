@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "model": "CP1500PFCLCDa",
+  "vendor_id": "0764",
+  "product_id": "0601",
+  "capture_kind": "synthetic",
+  "platform": "offline",
+  "notes": "Synthetic Feature report bytes for regression replay; not sanitized physical captures."
+}

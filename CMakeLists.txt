@@ -128,8 +128,24 @@ if(BUILD_TESTING)
   target_include_directories(test_c_api PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
   add_test(NAME test_c_api COMMAND test_c_api)
 
+
+  add_executable(test_fixtures tests/test_fixtures.cpp)
+  if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    target_sources(test_fixtures PRIVATE src/hid_linux_decode.cpp)
+  endif()
+  target_link_libraries(test_fixtures PRIVATE cyberpower-ups)
+  target_include_directories(test_fixtures PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+  add_test(NAME test_fixtures COMMAND test_fixtures)
+  set_tests_properties(test_fixtures PROPERTIES
+    ENVIRONMENT "CPUPS_FIXTURES_DIR=${CMAKE_CURRENT_SOURCE_DIR}/fixtures"
+  )
+
   find_package(Python3 COMPONENTS Interpreter QUIET)
   if(Python3_Interpreter_FOUND)
+    add_test(NAME fixture_schema COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_fixture_schema.py)
+    set_tests_properties(fixture_schema PROPERTIES
+      ENVIRONMENT "CPUPS_FIXTURES_DIR=${CMAKE_CURRENT_SOURCE_DIR}/fixtures"
+    )
     add_test(NAME version_sync COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check-version-sync.py)
   endif()
 endif()

@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "capture_kind": "synthetic",
+  "wire": "#I120.0O120.0L010B095T025.0F60.0H027.0R030C0\r",
+  "tags": {
+    "I": 120000,
+    "B": 95000,
+    "R": 1800
+  }
+}
