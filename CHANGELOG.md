@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.9.0](https://github.com/andrewtryder/cyberpower-ups/compare/v0.8.0...v0.9.0) (2026-12-20)
+
+### Highlights
+
+- Architecture and safety remediation ([#11](https://github.com/andrewtryder/cyberpower-ups/pull/11)): C ABI exception containment, golden protocol fixtures, offline test split, macOS HID modularization, shared POSIX serial transport, CMake/`pkg-config` packaging and CI hardening. Public `cp_*` signatures and C struct layouts are unchanged.
+
+### Bug Fixes
+
+* **c-api:** contain exceptions and clarify status string ownership ([1e7cc40](https://github.com/andrewtryder/cyberpower-ups/commit/1e7cc4043642e183314c818cadf21cff03335d9f))
+* **ci:** correct multi-config relocation test and formatting ([092fa1b](https://github.com/andrewtryder/cyberpower-ups/commit/092fa1bb4bd3686fea66d574070e0f8e0c9b33c6))
+* **ci:** pass pkg-config path into relocation test on Windows ([7ae9dc6](https://github.com/andrewtryder/cyberpower-ups/commit/7ae9dc6289e9fad5cd02a92e8ee73ef7413e5c23))
+* **ci:** verify pkg-config executable before registering relocation test ([1f7c59e](https://github.com/andrewtryder/cyberpower-ups/commit/1f7c59e02ff5a32cc8fae52252edf03c6e14cbce))
+
 ## [0.8.0](https://github.com/andrewtryder/cyberpower-ups/compare/v0.7.0...v0.8.0) (2026-11-11)
 
 
