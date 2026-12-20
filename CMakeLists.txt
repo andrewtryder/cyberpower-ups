@@ -122,6 +122,12 @@ if(BUILD_TESTING)
     ENVIRONMENT "CPUPS_FIXTURES_DIR=${CMAKE_CURRENT_SOURCE_DIR}/fixtures"
   )
 
+
+  add_executable(test_c_api tests/test_c_api.cpp)
+  target_link_libraries(test_c_api PRIVATE cyberpower-ups)
+  target_include_directories(test_c_api PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+  add_test(NAME test_c_api COMMAND test_c_api)
+
   find_package(Python3 COMPONENTS Interpreter QUIET)
   if(Python3_Interpreter_FOUND)
     add_test(NAME version_sync COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check-version-sync.py)
