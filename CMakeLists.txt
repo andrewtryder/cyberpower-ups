@@ -148,6 +148,23 @@ if(BUILD_TESTING)
   target_include_directories(test_hid_identity PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
   add_test(NAME test_hid_identity COMMAND test_hid_identity)
 
+
+  add_executable(test_cli_args tests/test_cli_args.cpp tools/cpups_args.cpp)
+  target_link_libraries(test_cli_args PRIVATE cyberpower-ups)
+  target_include_directories(test_cli_args PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/tools
+  )
+  add_test(NAME test_cli_args COMMAND test_cli_args)
+
+  add_executable(test_cli_format tests/test_cli_format.cpp tools/cpups_format.cpp)
+  target_link_libraries(test_cli_format PRIVATE cyberpower-ups)
+  target_include_directories(test_cli_format PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/tools
+  )
+  add_test(NAME test_cli_format COMMAND test_cli_format)
+
   find_package(Python3 COMPONENTS Interpreter QUIET)
   if(Python3_Interpreter_FOUND)
     add_test(NAME fixture_schema COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_fixture_schema.py)
