@@ -1,7 +1,10 @@
 # Changelog
 
-## [0.8.1](https://github.com/andrewtryder/cyberpower-ups/compare/v0.8.0...v0.8.1) (2026-12-20)
+## [0.9.0](https://github.com/andrewtryder/cyberpower-ups/compare/v0.8.0...v0.9.0) (2026-12-20)
 
+### Highlights
+
+- Architecture and safety remediation ([#11](https://github.com/andrewtryder/cyberpower-ups/pull/11)): C ABI exception containment, golden protocol fixtures, offline test split, macOS HID modularization, shared POSIX serial transport, CMake/`pkg-config` packaging and CI hardening. Public `cp_*` signatures and C struct layouts are unchanged.
 
 ### Bug Fixes
 
