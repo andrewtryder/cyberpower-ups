@@ -206,13 +206,21 @@ if(BUILD_TESTING)
     set_tests_properties(fixture_schema PROPERTIES
       ENVIRONMENT "CPUPS_FIXTURES_DIR=${CMAKE_CURRENT_SOURCE_DIR}/fixtures"
     )
-    find_program(PKG_CONFIG_EXECUTABLE NAMES pkg-config)
+    find_program(PKG_CONFIG_EXECUTABLE NAMES pkg-config pkgconf)
     if(PKG_CONFIG_EXECUTABLE)
-      add_test(NAME pkgconfig_reloc
-        COMMAND ${Python3_EXECUTABLE}
-          ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pkgconfig_reloc.py
-          "${PKG_CONFIG_EXECUTABLE}"
+      execute_process(
+        COMMAND "${PKG_CONFIG_EXECUTABLE}" --version
+        RESULT_VARIABLE PKG_CONFIG_RESULT
+        OUTPUT_QUIET
+        ERROR_QUIET
       )
+      if("${PKG_CONFIG_RESULT}" STREQUAL "0")
+        add_test(NAME pkgconfig_reloc
+          COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pkgconfig_reloc.py
+            "${PKG_CONFIG_EXECUTABLE}"
+        )
+      endif()
     endif()
   endif()
 endif()
