@@ -34,8 +34,9 @@ add_library(cyberpower-ups
   src/protocol.cpp
   src/protocol_text.cpp
   src/protocol_v3.cpp
-  src/driver.cpp
   src/device.cpp
+  src/device_monitor.cpp
+  src/status.cpp
   src/c_api.cpp
   src/c_api_status.cpp
   src/c_api_monitor.cpp
