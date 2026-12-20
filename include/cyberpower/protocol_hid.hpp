@@ -174,7 +174,8 @@ constexpr HidUsage kStatusUsages[] = {
     {0x0085, 0x008D, "FullChargeCapacity"},  // High
     {0x0085, 0x008E, "DesignCapacity"},      // High
     {0x0085, 0x0067, "Temperature"},         // High — Battery System temperature
-    {0x0085, 0x0029, "NeedReplacement"},     // High
+    // Label kept for historical driver string recovery; runtime maps 0x4B to need_replacement.
+    {0x0085, 0x0029, "NeedReplacement"},     // High (metadata: RemainingCapacityLimit per USB-IF)
     {0x0085, 0x0068, "Charging"},            // High (also 0x0044 on older fw)
     {0x0085, 0x0066, "Discharging"},         // High (also 0x0045 on older fw)
     // Battery System — alternate usages (older firmware / kept for compat)

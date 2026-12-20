@@ -1,5 +1,7 @@
 #include "internal/transport.hpp"
 
+#include <iostream>
+
 namespace cyberpower::platform {
 
 std::ostream*& raw_dump_sink() {
