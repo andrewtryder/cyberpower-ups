@@ -109,36 +109,31 @@ target_link_libraries(list_and_status PRIVATE cyberpower-ups)
 # Offline tests (no UPS required)
 # ---------------------------------------------------------------------------
 
-include(CTest)
+include(CTest)include(CTest)
 if(BUILD_TESTING)
-  add_executable(offline_test tests/offline_test.cpp)
+  set(CPUPS_OFFLINE_SUITE_SRC tests/offline_suite.cpp)
   if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    target_sources(offline_test PRIVATE src/hid_linux_decode.cpp)
+    set(CPUPS_OFFLINE_DECODE_SRC src/hid_linux_decode.cpp)
+  else()
+    set(CPUPS_OFFLINE_DECODE_SRC "")
   endif()
-  target_link_libraries(offline_test PRIVATE cyberpower-ups)
-  target_include_directories(offline_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+  function(cpups_add_offline_suite_target target)
+    add_executable(${target} ${ARGN} ${CPUPS_OFFLINE_SUITE_SRC} ${CPUPS_OFFLINE_DECODE_SRC})
+    target_link_libraries(${target} PRIVATE cyberpower-ups)
+    target_include_directories(${target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+  endfunction()
+
+  cpups_add_offline_suite_target(offline_test tests/offline_test_main.cpp)
   add_test(NAME offline_test COMMAND offline_test)
   set_tests_properties(offline_test PROPERTIES
     ENVIRONMENT "CPUPS_FIXTURES_DIR=${CMAKE_CURRENT_SOURCE_DIR}/fixtures"
   )
 
-
-  add_executable(test_c_api tests/test_c_api.cpp)
-  target_link_libraries(test_c_api PRIVATE cyberpower-ups)
-  target_include_directories(test_c_api PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-  add_test(NAME test_c_api COMMAND test_c_api)
-
-
-  add_executable(test_fixtures tests/test_fixtures.cpp)
-  if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    target_sources(test_fixtures PRIVATE src/hid_linux_decode.cpp)
-  endif()
-  target_link_libraries(test_fixtures PRIVATE cyberpower-ups)
-  target_include_directories(test_fixtures PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-  add_test(NAME test_fixtures COMMAND test_fixtures)
-  set_tests_properties(test_fixtures PROPERTIES
-    ENVIRONMENT "CPUPS_FIXTURES_DIR=${CMAKE_CURRENT_SOURCE_DIR}/fixtures"
-  )
+  cpups_add_offline_suite_target(test_protocol_text tests/test_protocol_text_main.cpp)
+  add_test(NAME test_protocol_text COMMAND test_protocol_text)
+  cpups_add_offline_suite_target(test_hid_offline tests/test_hid_offline_main.cpp)
+  add_test(NAME test_hid_offline COMMAND test_hid_offline)
 
   find_package(Python3 COMPONENTS Interpreter QUIET)
   if(Python3_Interpreter_FOUND)

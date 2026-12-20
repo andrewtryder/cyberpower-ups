@@ -1,3 +1,5 @@
+#include "offline_suite.hpp"
+
 #include "cyberpower/protocol.hpp"
 #include "cyberpower/protocol_v3.hpp"
 #include "cyberpower/ups.hpp"
@@ -23,7 +25,7 @@
 #include <string>
 #include <vector>
 
-namespace {
+namespace cpups_offline {
 
 bool fail(const std::string& why) {
   std::cerr << "offline_test: " << why << "\n";
@@ -74,10 +76,11 @@ bool test_hardcoded_frames() {
 
 bool test_malformed_numbers() {
   using cyberpower::Error;
-  for (const std::string& wire : {"#B\r", "#I\r", "#R\r", "#B1.\r", "#B.1\r",
-                                  "#B999999999999999999999999\r", "#B9999999k\r"}) {
+  static const char* const kBadWires[] = {"#B\r", "#I\r", "#R\r", "#B1.\r", "#B.1\r",
+                                          "#B999999999999999999999999\r", "#B9999999k\r"};
+  for (const char* wire : kBadWires) {
     if (cyberpower::protocol::parse_v2e_status(wire, false).error != Error::RespNotNumber) {
-      return fail("malformed numeric field accepted: " + wire);
+      return fail(std::string("malformed numeric field accepted: ") + wire);
     }
   }
   const auto outlet = cyberpower::protocol::parse_v2e_status("#W\r", false);
@@ -177,9 +180,10 @@ bool extract_json_number(const std::string& text, const std::string& key, double
   }
 }
 
-bool maybe_load_json_fixture(const std::string& path) {
+bool maybe_load_json_fixture(const std::string& path, bool required) {
   std::ifstream in(path);
   if (!in) {
+    if (required) return fail("required fixture not present: " + path);
     std::cout << "offline_test: optional fixture not present (" << path << "); skipped\n";
     return true;
   }
@@ -1005,29 +1009,13 @@ bool test_serial_protocol_negative_paths() {
 }
 
 std::string fixture_path(const char* name) {
-  // Prefer source-tree fixtures/ when CTest sets CPUPS_FIXTURES_DIR.
   if (const char* root = std::getenv("CPUPS_FIXTURES_DIR")) {
     return std::string(root) + "/" + name;
   }
   return std::string("fixtures/") + name;
 }
 
-}  // namespace
-
-int main() {
-  std::string detail;
-  if (!cyberpower::protocol::self_test(&detail)) {
-    fail("protocol::self_test: " + detail);
-    return 1;
-  }
-  std::cout << "offline_test: protocol::self_test ok\n";
-
-  if (!test_hardcoded_frames()) return 1;
-  std::cout << "offline_test: hardcoded v2e frames ok\n";
-
-  if (!test_protocol_constants()) return 1;
-  std::cout << "offline_test: protocol constants ok\n";
-
+bool run_regression_battery() {
   if (!test_malformed_numbers() || !test_pure_helpers() ||
 #ifndef _WIN32
       !test_nonblocking_write_timeout() || !test_posix_termios_configuration() ||
@@ -1035,15 +1023,31 @@ int main() {
       !test_toggle_buzzer() || !test_hid_mapping() || !test_safe_serial_discovery() ||
       !test_hid_feature_validation_and_decoding() || !test_expanded_hid_fixtures() ||
       !test_serial_protocol_negative_paths() || !test_battery_replacement_handling() ||
-      !test_unsupported_device_profile_and_controls())
-    return 1;
-  std::cout << "offline_test: regression helpers ok\n";
-
-  // Always try the synthetic example shipped in-tree.
-  if (!maybe_load_json_fixture(fixture_path("synthetic_status.json"))) return 1;
-  // Optional real-device capture; skipped when absent.
-  if (!maybe_load_json_fixture(fixture_path("cp1500pfclcda_status.json"))) return 1;
-
-  std::cout << "offline_test: all checks passed\n";
-  return 0;
+      !test_unsupported_device_profile_and_controls()) {
+    return false;
+  }
+  return true;
 }
+
+bool run_protocol_text_domain() {
+  return test_hardcoded_frames() && test_malformed_numbers() && test_protocol_constants() &&
+         test_serial_protocol_negative_paths();
+}
+
+bool run_hid_domain() {
+  return test_hid_mapping() && test_hid_feature_validation_and_decoding() &&
+         test_battery_replacement_handling() && test_unsupported_device_profile_and_controls() &&
+         test_expanded_hid_fixtures();
+}
+
+bool run_serial_domain() {
+  if (!test_safe_serial_discovery() || !test_serial_protocol_negative_paths()) return false;
+#ifndef _WIN32
+  if (!test_nonblocking_write_timeout() || !test_posix_termios_configuration()) return false;
+#endif
+  return true;
+}
+
+bool run_device_domain() { return test_toggle_buzzer() && test_pure_helpers(); }
+
+}  // namespace cpups_offline
