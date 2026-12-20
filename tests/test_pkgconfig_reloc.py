@@ -12,6 +12,7 @@ def norm_path(path: Path | str) -> str:
 
 
 def main() -> int:
+    pkg_config = sys.argv[1] if len(sys.argv) > 1 else "pkg-config"
     root = Path(__file__).resolve().parent.parent
     build = root / "build-pc-test"
     prefix = build / "install-alt"
@@ -36,7 +37,7 @@ def main() -> int:
         return 1
     env = os.environ.copy()
     env["PKG_CONFIG_PATH"] = str(pc_path.parent)
-    out = subprocess.check_output(["pkg-config", "--cflags", "cyberpower-ups"], env=env, text=True)
+    out = subprocess.check_output([pkg_config, "--cflags", "cyberpower-ups"], env=env, text=True)
     expected_include = norm_path(prefix / "include")
     cflag_paths = [norm_path(flag[2:]) for flag in out.split() if flag.startswith("-I")]
     if expected_include not in cflag_paths:

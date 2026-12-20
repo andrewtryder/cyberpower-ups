@@ -208,7 +208,11 @@ if(BUILD_TESTING)
     )
     find_program(PKG_CONFIG_EXECUTABLE NAMES pkg-config)
     if(PKG_CONFIG_EXECUTABLE)
-      add_test(NAME pkgconfig_reloc COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pkgconfig_reloc.py)
+      add_test(NAME pkgconfig_reloc
+        COMMAND ${Python3_EXECUTABLE}
+          ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pkgconfig_reloc.py
+          "${PKG_CONFIG_EXECUTABLE}"
+      )
     endif()
   endif()
 endif()
