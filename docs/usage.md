@@ -16,6 +16,15 @@ For a short overview, installation, and hardware compatibility, see the [README]
 
 The smaller `examples/list_and_status.cpp` is provided as a library sample. Windows has a transport stub but supports portable offline tests.
 
+### Exit codes
+
+| Code | When |
+| --- | --- |
+| `0` | Success: listing (including zero devices in plain text mode), status/monitor, device commands that succeed, `--self-test`, and `parse_args` help paths |
+| `1` | Protocol self-test failure, no device when an action or monitor was requested, open failure, or a device command that returned an error |
+
+Hardware actions and monitor mode always use the **first** discovered device (`devices[0]`). Repeated identical flags on one invocation are accepted; the last setter value wins. `--self-test` runs before device discovery and overrides any device command.
+
 ## Commands that can change UPS behavior
 
 **Safety warning:** Self-tests, calibration, buzzer changes, and scheduled operations can affect a UPS or its attached load. Avoid unverified commands on equipment supplying critical systems.

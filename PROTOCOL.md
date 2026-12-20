@@ -192,6 +192,22 @@ Usages used for the status snapshot (page/usage High; English names from the USB
 > On hardware such as the CP1500PFCLCDa, Feature Report `0x07` byte 4 contains `20` (the low-capacity limit threshold), not a boolean replacement fault. Neither `0x29` nor `0x2B` should ever be interpreted as `NeedReplacement`.
 > This library maps `0x85/0x4B` to `need_replacement` when boolean flags are parsed. Report `0x07` on CP1500PFCLCDa is decoded directly as capacity and cycle count, leaving `need_replacement` absent unless a verified `0x4B` indicator is present.
 
+### Usage → `Status` mapping precedence (`map_element`)
+
+Elements are processed in descriptor order; **later** mappings can overwrite scalar fields in `apply_readings()` when multiple usages contribute to the same `Status` member.
+
+| Field | Preferred usage | Legacy / alternate | Notes |
+| --- | --- | --- | --- |
+| `battery_percent` | `0x85/0x2C` | `0x85/0x66` when `logical_max > 1` | Legacy percent only if `0x2C` absent |
+| `runtime_seconds` | `0x85/0x8B` | `0x85/0x68` when `logical_max > 1` | Legacy numeric runtime |
+| `temperature_c` | `0x85/0x67` (non-capacity range) | `0x84/0x36` | `0x67` may be legacy full capacity by descriptor range |
+| `load_percent` | `0x84/0x65` | `0x84/0x35` | Second `0x65` ignored if load already set |
+| `need_replacement` | `0x85/0x4B` flag only | — | `0x29` / `0x2B` are not replacement faults |
+
+### macOS control writes (characterization)
+
+`IOHIDDeviceSetValue` is attempted first when a matching element exists. On failure (or missing element with a known CP1500 report id fallback), the transport issues a **2-byte** Feature report: `{report_id, static_cast<uint8_t>(value)}`. Vendor delay setters therefore silently truncate values outside `0…255` until descriptor-backed writes are verified.
+
 ### Linux hidraw Feature Reports (CP1500PFCLCDa Profile)
 
 On Linux via `hidraw`, reading status without a full descriptor parser uses validated Feature report transfers matching the verified CP1500PFCLCDa (VID `0x0764`, PID `0x0601`) layout:
@@ -204,10 +220,13 @@ On Linux via `hidraw`, reading status without a full descriptor parser uses vali
 | `0x12` | 3 bytes | Output AC voltage (16-bit LE, 1 V units) |
 | `0x13` | 2 bytes | Output load % (byte 1) |
 | `0x0A` | 3 bytes | Battery pack voltage (16-bit LE, 0.1 V units) |
-| `0x07` | 7 bytes | Battery info: byte 1 = capacity %, bytes 4/5 = thresholds, byte 6 = cycle count |
+| `0x07` | 7 bytes | Battery info (field semantics partly unresolved; **current decoder** uses byte index 3 for cycle count — see fixtures/hid/cp1500pfclcda/report_07_online.json) |
 | `0x02` | 2 bytes | Sensitivity level (byte 1: 1=High, 2=Medium, 3=Low) |
 
 All feature report reads on Linux validate that the returned report ID matches the request and the byte length meets or exceeds the required payload size. Unsupported device models return `Error::NotSupported`.
+
+> [!NOTE]
+> **Linux device identity:** Enumeration records VID/PID in `DeviceInfo`, and `open_hid()` opens the stored `hidraw` path. A future hardening change should re-validate `HIDIOCGRAWINFO` on the opened descriptor before issuing Feature reads or writes. Until that is implemented and physically verified, callers must reopen after reconnect and must not reuse stale paths.
 
 ### Battery System page (0x85) — older / alternative usages (kept for firmware compat)
 

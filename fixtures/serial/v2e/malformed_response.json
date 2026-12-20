@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "capture_kind": "synthetic",
+  "wire": "#B\r",
+  "expect_error": "RESP_ERR_NOT_NUMBER"
+}

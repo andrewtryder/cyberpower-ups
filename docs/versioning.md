@@ -8,7 +8,7 @@ This document defines the versioning strategy, public API compatibility commitme
 
 `cyberpower-ups` adheres to [Semantic Versioning 2.0.0](https://semver.org/) (`MAJOR.MINOR.PATCH`).
 
-The current release baseline is in the **`0.x` development series** (baseline: `0.7.0`).
+The current release baseline is in the **`0.x` development series** (baseline: `0.8.0`).
 
 ### 1.1 Pre-1.0 Policy (`0.x`)
 
@@ -38,7 +38,7 @@ The project consists of several distinct layers. Changes to each layer are evalu
 
 ### 2.2 C API and Binary ABI (`include/cyberpower/ups.h`)
 - **Compatibility Boundary**: The pure C interface declared in `include/cyberpower/ups.h` provides a stable C ABI suitable for foreign-function interfaces (FFI) and dynamic linking across language boundaries.
-- **ABI Guarantees**: Symbol names (`cp_ups_*`), struct layouts (`cp_ups_device_info`, `cp_ups_status`), and calling conventions are preserved across patch and minor releases.
+- **ABI Guarantees**: Symbol names (`cp_ups_*`), struct layouts (`cp_device_info`, `cp_status`), and calling conventions are preserved across patch and minor releases.
 - **C++ ABI Note**: C++ libraries do not maintain binary compatibility across different compilers, compiler versions, or standard library implementations (`libstdc++` vs. `libc++`). Downstream C++ consumers must compile with matching C++17 flags.
 
 ### 2.3 Command-Line Interface (`cpups`)

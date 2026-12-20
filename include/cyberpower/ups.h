@@ -3,8 +3,11 @@
 #include <signal.h>
 
 // Pure C facade over the C++ API. Strings returned by cp_ups_list are
-// owned by the library until cp_ups_list_free. Status strings are owned
-// by the caller after cp_ups_status_free.
+// owned by the library until cp_ups_list_free. Status strings (message, raw,
+// firmware_version) are allocated by the library; call cp_ups_status_free to
+// release them. cp_ups_read_status and monitor callbacks borrow a cp_status
+// whose strings remain valid only until cp_ups_status_free is called on that
+// structure (the monitor frees each callback view after the callback returns).
 
 #include <stdint.h>
 

@@ -24,9 +24,11 @@ Name files after the product string or model when possible (`cpups` prints `prod
 
 ## Checked in
 
-| File | Purpose |
+| Path | Purpose |
 |------|---------|
-| `synthetic_status.json` | Minimal hand-written `cpups --json` sample for offline tests |
+| `synthetic_status.json` | Required hand-written `cpups --json` sample (validated in CI) |
+| `hid/cp1500pfclcda/` | Synthetic CP1500 Feature report golden vectors |
+| `serial/v2e/` | Synthetic serial text frames |
 | `cp1500pfclcda_*.json/txt` | Optional real-device dumps (gitignored by default; add locally) |
 
 Real-device filenames matching `fixtures/cp*` are gitignored so serial numbers are not committed by accident. Offline tests always run the protocol self-test and hard-coded v2e frames. JSON fixtures are loaded when present (`CPUPS_FIXTURES_DIR` points at this directory under CTest).

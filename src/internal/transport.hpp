@@ -4,7 +4,7 @@
 
 #include "cyberpower/ups.hpp"
 
-#include <iostream>
+#include <iosfwd>
 #include <memory>
 #include <string>
 #include <vector>

@@ -145,7 +145,7 @@ We welcome contributions of all kinds — from core code to documentation, tests
 
 ### Offline Testing & CI Safety
 - **No Physical Hardware Required for Contributions**: You do **not** need physical CyberPower hardware to contribute. Bug fixes, parser logic, build configurations, and documentation can all be validated with offline tests.
-- **Offline Protocol Regression Tests**: When fixing a protocol parsing bug or adding report handling, always add an offline unit test in [`tests/offline_test.cpp`](tests/offline_test.cpp) using hardcoded frame data or mock buffers. The offline suite tests boundary conditions, corrupted checksums, truncated frames, extreme values, and HID feature decoding.
+- **Offline Protocol Regression Tests**: When fixing a protocol parsing bug or adding report handling, add coverage in [`tests/offline_suite.cpp`](tests/offline_suite.cpp) (run via the `offline_test`, `test_protocol_text`, or `test_hid_offline` CTest targets) using hardcoded frame data or checked-in fixtures under [`fixtures/`](fixtures/). The suite tests boundary conditions, corrupted checksums, truncated frames, extreme values, and HID feature decoding.
 - **No Hardware Actions in CI**: CI runs on GitHub-hosted public runners without attached UPS hardware. All tests in CI must execute completely offline without hardware side effects.
 - **Cross-Platform & Sanitizer Coverage**: CI validates clean builds and tests across Ubuntu (standard release + ASan/UBSan sanitizers), macOS, and Windows (portable parser tests and clean compilation with MSVC).
 

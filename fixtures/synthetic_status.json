@@ -10,9 +10,9 @@
       "location_id": 0,
       "status": {
         "ok": true,
-        "error": "Ok",
+        "error": "UPS_ERR_SUCCESS",
         "message": "",
-        "raw": "#I120.0O120.0L010B095T025.0F60.0H027.0R030C0\\r",
+        "raw": "#I120.0O120.0L010B095T025.0F60.0H027.0R030C0\r",
         "battery_percent": 95.0,
         "input_voltage_v": 120.0,
         "output_voltage_v": 120.0,

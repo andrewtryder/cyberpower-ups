@@ -33,7 +33,7 @@ def main() -> int:
     targets = [
         "src/hid_mapping.cpp",
         "tools/cpups.cpp",
-        "tests/offline_test.cpp",
+        "tests/offline_suite.cpp",
         "include/cyberpower/protocol_hid.hpp",
     ]
 

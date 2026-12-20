@@ -161,12 +161,12 @@ constexpr HidUsage kStatusUsages[] = {
     // Power Device — numeric readings
     {0x0084, 0x0030, "Voltage"},
     {0x0084, 0x0032, "Frequency"},
-    {0x0084, 0x0035, "PercentLoad"},    // older firmware; 0x65 is RE-confirmed
-    {0x0084, 0x0065, "PercentLoad"},    // High — confirmed in UsageMapping::Initialize
+    {0x0084, 0x0035, "PercentLoad"},  // older firmware; 0x65 is RE-confirmed
+    {0x0084, 0x0065, "PercentLoad"},  // High — confirmed in UsageMapping::Initialize
     {0x0084, 0x0036, "Temperature"},
     // Power Device — status bits (RE-confirmed from Initialize)
-    {0x0084, 0x00FD, "ACPresent"},      // High
-    {0x0084, 0x00FE, "FirmwareVersion"},// High — iProduct / string usage
+    {0x0084, 0x00FD, "ACPresent"},        // High
+    {0x0084, 0x00FE, "FirmwareVersion"},  // High — iProduct / string usage
     // Battery System — RE-confirmed primary usages from UsageMapping
     {0x0085, 0x002C, "RemainingCapacity"},   // High
     {0x0085, 0x008B, "RunTimeToEmpty"},      // High
@@ -174,25 +174,26 @@ constexpr HidUsage kStatusUsages[] = {
     {0x0085, 0x008D, "FullChargeCapacity"},  // High
     {0x0085, 0x008E, "DesignCapacity"},      // High
     {0x0085, 0x0067, "Temperature"},         // High — Battery System temperature
-    {0x0085, 0x0029, "NeedReplacement"},     // High
-    {0x0085, 0x0068, "Charging"},            // High (also 0x0044 on older fw)
-    {0x0085, 0x0066, "Discharging"},         // High (also 0x0045 on older fw)
+    // Label kept for historical driver string recovery; runtime maps 0x4B to need_replacement.
+    {0x0085, 0x0029, "NeedReplacement"},  // High (metadata: RemainingCapacityLimit per USB-IF)
+    {0x0085, 0x0068, "Charging"},         // High (also 0x0044 on older fw)
+    {0x0085, 0x0066, "Discharging"},      // High (also 0x0045 on older fw)
     // Battery System — alternate usages (older firmware / kept for compat)
     {0x0085, 0x0066, "RemainingCapacityAlt"},
     {0x0085, 0x0067, "FullChargeCapacityAlt"},
     {0x0085, 0x0068, "RunTimeToEmptyAlt"},
     {0x0085, 0x0044, "Charging"},
     {0x0085, 0x0045, "Discharging"},
-    {0x0085, 0x00D0, "ACPresent"},           // also on 0xFF01
-    {0x0085, 0x00D1, "BatteryCharging"},     // also on 0xFF01
+    {0x0085, 0x00D0, "ACPresent"},        // also on 0xFF01
+    {0x0085, 0x00D1, "BatteryCharging"},  // also on 0xFF01
     {0x0085, 0x00D2, "BatteryDischarging"},
     {0xFF01, 0x00D0, "ACPresentVendor"},
     {0xFF01, 0x00D1, "ChargingVendor"},
     {0xFF01, 0x00D2, "DischargingVendor"},
     // Vendor 0xFF86 — config / delay usages
-    {0xFF86, 0x0061, "VoltageSensitivity"}, // High — read
-    {0xFF86, 0x0016, "ShutdownDelay"},      // High
-    {0xFF86, 0x0052, "RestoreDelay"},       // High
+    {0xFF86, 0x0061, "VoltageSensitivity"},  // High — read
+    {0xFF86, 0x0016, "ShutdownDelay"},       // High
+    {0xFF86, 0x0052, "RestoreDelay"},        // High
 };
 
 }  // namespace cyberpower::protocol

@@ -1,15 +1,14 @@
-#include "internal/transport.hpp"
 #include "internal/serial_discovery.hpp"
 #include "internal/serial_posix.hpp"
-#include "internal/serial_write.hpp"
+#include "internal/serial_transport_posix.hpp"
+#include "internal/transport.hpp"
+#include "internal/unique_fd.hpp"
 
 #include "cyberpower/protocol.hpp"
 
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
-#include <poll.h>
-#include <stdio.h>
 #include <string.h>
 #include <termios.h>
 #include <unistd.h>
@@ -26,9 +25,7 @@ class LinuxSerialTransport : public Transport {
  public:
   LinuxSerialTransport(int fd, DeviceInfo info) : fd_(fd), info_(std::move(info)) {}
 
-  ~LinuxSerialTransport() override {
-    if (fd_ >= 0) ::close(fd_);
-  }
+  ~LinuxSerialTransport() override { fd_.reset(); }
 
   const DeviceInfo& info() const override { return info_; }
 
@@ -50,88 +47,16 @@ class LinuxSerialTransport : public Transport {
       status.message = error_message(status.error);
       return status;
     }
-    apply_field(status, 'B', status.battery_percent);
-    apply_field(status, 'I', status.input_voltage_v);
-    apply_field(status, 'O', status.output_voltage_v);
-    apply_field(status, 'L', status.load_percent);
-    apply_field(status, 'F', status.frequency_hz);
-    apply_field(status, 'T', status.temperature_c);
-    apply_field(status, 'H', status.battery_voltage_v);
-    apply_field(status, 'R', status.runtime_seconds);
+    apply_serial_status_fields(status);
     return status;
   }
 
   Error transact(const std::string& command, std::string& response) override {
-    std::string wire = command;
-    if (wire.empty() || wire.back() != protocol::kFrameDelimiter) {
-      wire.push_back(protocol::kFrameDelimiter);
-    }
-    dump_raw_line(std::string("serial tx ") + escape_for_dump(wire));
-    const Error write_error = write_all_nonblocking(fd_, wire.data(), wire.size(), 1500);
-    if (write_error != Error::Ok) return write_error;
-
-    response.clear();
-    const int timeout_ms = 1500;
-    int waited = 0;
-    while (waited < timeout_ms) {
-      pollfd pfd{};
-      pfd.fd = fd_;
-      pfd.events = POLLIN;
-      const int pr = ::poll(&pfd, 1, 100);
-      waited += 100;
-      if (pr < 0) {
-        if (errno == EINTR) continue;
-        return Error::Io;
-      }
-      if (pr == 0) continue;
-      char buf[256];
-      const ssize_t n = ::read(fd_, buf, sizeof buf);
-      if (n < 0) {
-        if (errno == EAGAIN || errno == EINTR) continue;
-        return Error::Io;
-      }
-      if (n == 0) continue;
-      response.append(buf, buf + n);
-      const auto cut = response.find(protocol::kFrameDelimiter);
-      if (cut != std::string::npos) {
-        response.resize(cut + 1);
-        dump_raw_line(std::string("serial rx ") + escape_for_dump(response));
-        return Error::Ok;
-      }
-    }
-    if (!response.empty()) {
-      dump_raw_line(std::string("serial rx (incomplete) ") + escape_for_dump(response));
-    }
-    return response.empty() ? Error::RespEmpty : Error::Timeout;
+    return transact_serial_line(fd_.get(), command, response);
   }
 
  private:
-  static std::string escape_for_dump(const std::string& text) {
-    std::string out;
-    out.reserve(text.size());
-    for (unsigned char c : text) {
-      if (c == '\r') {
-        out += "\\r";
-      } else if (c == '\n') {
-        out += "\\n";
-      } else if (c >= 0x20 && c < 0x7f) {
-        out.push_back(static_cast<char>(c));
-      } else {
-        char buf[8];
-        std::snprintf(buf, sizeof buf, "\\x%02x", c);
-        out += buf;
-      }
-    }
-    return out;
-  }
-
-  static void apply_field(Status& status, char tag, std::optional<double>& dest) {
-    const auto it = status.frame.fields.find(tag);
-    if (it == status.frame.fields.end()) return;
-    dest = protocol::nominal_from_stored(tag, it->second.stored);
-  }
-
-  int fd_ = -1;
+  UniqueFd fd_;
   DeviceInfo info_;
 };
 
@@ -159,28 +84,25 @@ std::vector<DeviceInfo> list_serial() {
 }
 
 std::unique_ptr<Transport> open_serial(const DeviceInfo& info, std::string& error) {
-  const int fd = ::open(info.path.c_str(), O_RDWR | O_NOCTTY | O_NONBLOCK);
-  if (fd < 0) {
+  UniqueFd fd(::open(info.path.c_str(), O_RDWR | O_NOCTTY | O_NONBLOCK));
+  if (fd.get() < 0) {
     error = std::string("open failed: ") + strerror(errno);
     return nullptr;
   }
   termios tio{};
-  if (tcgetattr(fd, &tio) != 0) {
+  if (tcgetattr(fd.get(), &tio) != 0) {
     error = "tcgetattr failed";
-    ::close(fd);
     return nullptr;
   }
   if (!configure_posix_termios(tio, protocol::kDefaultBaud, error)) {
-    ::close(fd);
     return nullptr;
   }
-  if (tcsetattr(fd, TCSANOW, &tio) != 0) {
+  if (tcsetattr(fd.get(), TCSANOW, &tio) != 0) {
     error = "tcsetattr failed";
-    ::close(fd);
     return nullptr;
   }
-  tcflush(fd, TCIOFLUSH);
-  return std::make_unique<LinuxSerialTransport>(fd, info);
+  tcflush(fd.get(), TCIOFLUSH);
+  return std::make_unique<LinuxSerialTransport>(fd.release(), info);
 }
 
 }  // namespace cyberpower::platform

@@ -24,7 +24,19 @@ char* dup_cstr(const std::string& text) {
   return out;
 }
 
+void free_status_strings(cp_status* status) {
+  if (status == nullptr) return;
+  std::free(status->message);
+  std::free(status->raw);
+  std::free(status->firmware_version);
+  status->message = nullptr;
+  status->raw = nullptr;
+  status->firmware_version = nullptr;
+}
+
 void fill_status(cp_status* out, const cyberpower::Status& status) {
+  if (out == nullptr) return;
+  free_status_strings(out);
   std::memset(out, 0, sizeof *out);
   out->ok = status.ok ? 1 : 0;
   out->error = static_cast<int>(status.error);

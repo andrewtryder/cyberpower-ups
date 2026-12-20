@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "capture_kind": "synthetic",
+  "report_id": "0x07",
+  "state": "online",
+  "request_len": 7,
+  "bytes": [7, 100, 5, 10, 20, 10, 100],
+  "expected": {
+    "cycle_count": 10,
+    "need_replacement_absent": true
+  },
+  "field_note": "Cycle count is decoded from buf[3] per current implementation; PROTOCOL.md byte-6 interpretation is unresolved."
+}

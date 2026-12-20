@@ -95,6 +95,29 @@ jobs:
           c++ consumer-c-api.o $(pkg-config --libs cyberpower-ups) -o consumer-c-api
           ./consumer-c-api
 
+  ubuntu-shared:
+    name: Ubuntu shared library build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install build tools
+        run: |
+          if ! command -v cmake >/dev/null 2>&1 || ! command -v g++ >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y cmake g++
+          fi
+
+      - name: Configure shared
+        run: cmake -S . -B build-shared -DBUILD_SHARED_LIBS=ON -DCMAKE_BUILD_TYPE=Release -DCYBERPOWER_ENABLE_WARNINGS=ON
+
+      - name: Build and test
+        run: |
+          cmake --build build-shared
+          ctest --test-dir build-shared --output-on-failure
+          bash scripts/inventory-symbols.sh | head -50
+
   sanitizers:
     name: Linux ASan + UBSan
     runs-on: ubuntu-latest

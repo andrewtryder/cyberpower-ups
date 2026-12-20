@@ -68,6 +68,6 @@ Default POSIX settings: raw `termios`, **2400 baud**, **8N1**, `CLOCAL | CREAD`,
 
 ## CI validation
 
-GitHub Actions covers Ubuntu and macOS builds, Linux ASan/UBSan, Windows MSVC compilation and portable tests, installed-package CMake/pkg-config consumers, CodeQL, and workflow/format quality checks. GitHub-hosted CI does **not** interact with a physical UPS.
+GitHub Actions covers Ubuntu and macOS builds, Linux ASan/UBSan, Windows MSVC compilation and portable tests, and installed-package CMake/pkg-config consumers, plus workflow/format quality checks. GitHub-hosted CI does **not** interact with a physical UPS.
 
 For tests and fixtures see [Development](development.md), [Fixtures](../fixtures/README.md), and [Protocol](../PROTOCOL.md).
