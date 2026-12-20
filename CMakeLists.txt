@@ -135,6 +135,15 @@ if(BUILD_TESTING)
   cpups_add_offline_suite_target(test_hid_offline tests/test_hid_offline_main.cpp)
   add_test(NAME test_hid_offline COMMAND test_hid_offline)
 
+
+  add_executable(test_hid_identity tests/test_hid_identity.cpp)
+  if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    target_sources(test_hid_identity PRIVATE src/hid_linux_decode.cpp)
+  endif()
+  target_link_libraries(test_hid_identity PRIVATE cyberpower-ups)
+  target_include_directories(test_hid_identity PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+  add_test(NAME test_hid_identity COMMAND test_hid_identity)
+
   find_package(Python3 COMPONENTS Interpreter QUIET)
   if(Python3_Interpreter_FOUND)
     add_test(NAME fixture_schema COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_fixture_schema.py)
