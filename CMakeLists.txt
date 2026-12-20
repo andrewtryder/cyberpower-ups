@@ -66,7 +66,10 @@ set_target_properties(cyberpower-ups PROPERTIES
 )
 
 if(UNIX)
-  target_sources(cyberpower-ups PRIVATE src/serial_posix.cpp)
+  target_sources(cyberpower-ups PRIVATE
+    src/serial_posix.cpp
+    src/serial_transport_posix.cpp
+  )
 endif()
 
 if(APPLE)
