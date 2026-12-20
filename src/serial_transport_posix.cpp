@@ -4,10 +4,10 @@
 
 #include "cyberpower/protocol.hpp"
 
-#include <cstdio>
 #include <errno.h>
 #include <poll.h>
 #include <unistd.h>
+#include <cstdio>
 
 namespace cyberpower::platform {
 
@@ -30,7 +30,8 @@ std::string escape_serial_for_dump(const std::string& text) {
   return out;
 }
 
-Error transact_serial_line(int fd, const std::string& command, std::string& response, int timeout_ms) {
+Error transact_serial_line(int fd, const std::string& command, std::string& response,
+                           int timeout_ms) {
   std::string wire = command;
   if (wire.empty() || wire.back() != protocol::kFrameDelimiter) {
     wire.push_back(protocol::kFrameDelimiter);

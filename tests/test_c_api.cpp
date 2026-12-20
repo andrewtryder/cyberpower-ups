@@ -27,8 +27,10 @@ int main() {
   {
     cp_status st{};
     cp_ups_read_status(nullptr, &st);
-    if (st.error != static_cast<int>(cyberpower::Error::Io)) return fail("null ups read_status error");
-    if (st.message == nullptr || std::string(st.message) != "null device") return fail("null ups message");
+    if (st.error != static_cast<int>(cyberpower::Error::Io))
+      return fail("null ups read_status error");
+    if (st.message == nullptr || std::string(st.message) != "null device")
+      return fail("null ups message");
     cp_ups_status_free(&st);
   }
 
@@ -40,7 +42,8 @@ int main() {
   }
 
   char* rating = nullptr;
-  if (cp_ups_read_rating(nullptr, &rating) != static_cast<int>(cyberpower::Error::Io) || rating != nullptr) {
+  if (cp_ups_read_rating(nullptr, &rating) != static_cast<int>(cyberpower::Error::Io) ||
+      rating != nullptr) {
     return fail("null ups read_rating");
   }
 

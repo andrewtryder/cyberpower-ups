@@ -8,7 +8,9 @@
 
 namespace cyberpower::capi {
 
-constexpr int error_as_int(Error code) { return static_cast<int>(code); }
+constexpr int error_as_int(Error code) {
+  return static_cast<int>(code);
+}
 constexpr int kIoError = error_as_int(Error::Io);
 
 template <typename Fn>

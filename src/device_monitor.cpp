@@ -21,8 +21,7 @@ void interruptible_sleep(std::chrono::milliseconds duration, std::atomic<bool>& 
 
 }  // namespace
 
-void Ups::monitor(MonitorOptions options,
-                  const std::function<void(const Status&)>& callback,
+void Ups::monitor(MonitorOptions options, const std::function<void(const Status&)>& callback,
                   std::atomic<bool>& stop_flag) {
   if (!callback) return;
   if (options.interval < std::chrono::milliseconds(0)) {

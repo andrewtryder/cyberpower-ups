@@ -69,8 +69,9 @@ void cp_ups_monitor(cp_ups* ups,
                     void* user_data) {
   run_c_api([&] {
     if (stop_flag == nullptr) return;
-    monitor_impl(ups, interval_ms, only_on_change, [stop_flag] { return *stop_flag != 0; }, callback,
-                 user_data);
+    monitor_impl(
+        ups, interval_ms, only_on_change, [stop_flag] { return *stop_flag != 0; }, callback,
+        user_data);
   });
 }
 
@@ -93,8 +94,9 @@ void cp_ups_monitor_with_stop_token(cp_ups* ups, int interval_ms, int only_on_ch
                                     void* user_data) {
   run_c_api([&] {
     if (token == nullptr) return;
-    monitor_impl(ups, interval_ms, only_on_change,
-                 [token] { return token->requested.load(std::memory_order_acquire); }, callback, user_data);
+    monitor_impl(
+        ups, interval_ms, only_on_change,
+        [token] { return token->requested.load(std::memory_order_acquire); }, callback, user_data);
   });
 }
 

@@ -19,8 +19,7 @@ IOHIDManagerRef make_manager(std::string& error) {
     return nullptr;
   }
   int vendor = protocol::kVendorId;
-  CfHandle<CFNumberRef> vendor_num(
-      CFNumberCreate(kCFAllocatorDefault, kCFNumberIntType, &vendor));
+  CfHandle<CFNumberRef> vendor_num(CFNumberCreate(kCFAllocatorDefault, kCFNumberIntType, &vendor));
   CFMutableDictionaryRef match = CFDictionaryCreateMutable(
       kCFAllocatorDefault, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
   CFDictionarySetValue(match, CFSTR(kIOHIDVendorIDKey), vendor_num.get());
@@ -59,13 +58,15 @@ std::vector<IOHIDDeviceRef> matched_devices(IOHIDManagerRef manager) {
 DeviceInfo info_from(IOHIDDeviceRef device) {
   DeviceInfo info;
   info.transport = TransportKind::Hid;
-  info.vendor_id = static_cast<uint16_t>(cf_int(IOHIDDeviceGetProperty(device, CFSTR(kIOHIDVendorIDKey))));
-  info.product_id = static_cast<uint16_t>(cf_int(IOHIDDeviceGetProperty(device, CFSTR(kIOHIDProductIDKey))));
+  info.vendor_id =
+      static_cast<uint16_t>(cf_int(IOHIDDeviceGetProperty(device, CFSTR(kIOHIDVendorIDKey))));
+  info.product_id =
+      static_cast<uint16_t>(cf_int(IOHIDDeviceGetProperty(device, CFSTR(kIOHIDProductIDKey))));
   info.location_id = cf_int(IOHIDDeviceGetProperty(device, CFSTR(kIOHIDLocationIDKey)));
   info.product = cf_string(IOHIDDeviceGetProperty(device, CFSTR(kIOHIDProductKey)));
   info.serial_number = cf_string(IOHIDDeviceGetProperty(device, CFSTR(kIOHIDSerialNumberKey)));
-  info.path = "hid:" + std::to_string(info.vendor_id) + ":" + std::to_string(info.product_id) + ":" +
-              std::to_string(info.location_id);
+  info.path = "hid:" + std::to_string(info.vendor_id) + ":" + std::to_string(info.product_id) +
+              ":" + std::to_string(info.location_id);
   return info;
 }
 

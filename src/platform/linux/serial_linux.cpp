@@ -1,7 +1,7 @@
-#include "internal/transport.hpp"
 #include "internal/serial_discovery.hpp"
 #include "internal/serial_posix.hpp"
 #include "internal/serial_transport_posix.hpp"
+#include "internal/transport.hpp"
 #include "internal/unique_fd.hpp"
 
 #include "cyberpower/protocol.hpp"

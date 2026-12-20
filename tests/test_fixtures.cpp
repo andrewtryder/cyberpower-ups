@@ -61,7 +61,8 @@ bool test_report_07_golden() {
   if (!decode_cp1500_report_07(rep_07_real, 7, r, s)) return fail("report 07 decode");
   apply_readings(r, s);
   if (s.need_replacement.has_value()) return fail("report 07 need_replacement must be absent");
-  if (!s.cycle_count || std::fabs(*s.cycle_count - 10.0) > 0.05) return fail("report 07 cycle_count");
+  if (!s.cycle_count || std::fabs(*s.cycle_count - 10.0) > 0.05)
+    return fail("report 07 cycle_count");
   if (!require_file(fixture_path("hid/cp1500pfclcda/report_07_online.json"))) return false;
   return true;
 }
@@ -71,9 +72,8 @@ bool test_v3_zero_length_mismatch_documented() {
   if (encoded.size() != 2) return fail("v3 zero-len encode size");
   cyberpower::protocol::V3Packet out;
   cyberpower::V3Status status = cyberpower::V3Status::Success;
-  const bool decoded =
-      cyberpower::protocol::decode_v3_chunk(reinterpret_cast<const uint8_t*>(encoded.data()),
-                                            encoded.size(), out, status);
+  const bool decoded = cyberpower::protocol::decode_v3_chunk(
+      reinterpret_cast<const uint8_t*>(encoded.data()), encoded.size(), out, status);
   if (decoded) return fail("v3 zero-len decode should reject current encoder output");
   if (status != cyberpower::V3Status::PayloadFormatFail) return fail("v3 zero-len status");
   return true;

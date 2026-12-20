@@ -8,7 +8,8 @@ namespace cyberpower::platform {
 std::string cf_string(CFTypeRef value) {
   if (value == nullptr || CFGetTypeID(value) != CFStringGetTypeID()) return {};
   char buf[512];
-  if (!CFStringGetCString(static_cast<CFStringRef>(value), buf, sizeof buf, kCFStringEncodingUTF8)) {
+  if (!CFStringGetCString(static_cast<CFStringRef>(value), buf, sizeof buf,
+                          kCFStringEncodingUTF8)) {
     return {};
   }
   return buf;
@@ -64,8 +65,8 @@ IOHIDElementRef find_control_element(IOHIDDeviceRef device, uint32_t page, uint3
   IOHIDElementType best_type = kIOHIDElementTypeInput_Misc;
   const CFIndex count = CFArrayGetCount(elements);
   for (CFIndex i = 0; i < count; ++i) {
-    auto* element = static_cast<IOHIDElementRef>(
-        const_cast<void*>(CFArrayGetValueAtIndex(elements, i)));
+    auto* element =
+        static_cast<IOHIDElementRef>(const_cast<void*>(CFArrayGetValueAtIndex(elements, i)));
     if (IOHIDElementGetUsagePage(element) != page || IOHIDElementGetUsage(element) != usage)
       continue;
     const IOHIDElementType type = IOHIDElementGetType(element);

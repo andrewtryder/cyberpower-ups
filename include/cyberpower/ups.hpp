@@ -64,7 +64,7 @@ struct Status {
 
   // Battery extras (HID Battery System page, High confidence on page/usage).
   std::optional<double> cycle_count;       // 0x85/0x8C
-  std::optional<bool>   need_replacement;  // 0x85/0x4B when a verified boolean indicator is present
+  std::optional<bool> need_replacement;    // 0x85/0x4B when a verified boolean indicator is present
 
   // Vendor 0xFF86 config values (HID only; NotSupported on serial).
   // voltage_sensitivity: 1=High, 2=Medium, 3=Low (Medium confidence on

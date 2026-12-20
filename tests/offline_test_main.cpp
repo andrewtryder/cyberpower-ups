@@ -22,8 +22,12 @@ int main() {
   if (!cpups_offline::run_regression_battery()) return 1;
   std::cout << "offline_test: regression helpers ok\n";
 
-  if (!cpups_offline::maybe_load_json_fixture(cpups_offline::fixture_path("synthetic_status.json"), true)) return 1;
-  if (!cpups_offline::maybe_load_json_fixture(cpups_offline::fixture_path("cp1500pfclcda_status.json"), false)) return 1;
+  if (!cpups_offline::maybe_load_json_fixture(cpups_offline::fixture_path("synthetic_status.json"),
+                                              true))
+    return 1;
+  if (!cpups_offline::maybe_load_json_fixture(
+          cpups_offline::fixture_path("cp1500pfclcda_status.json"), false))
+    return 1;
 
   std::cout << "offline_test: all checks passed\n";
   return 0;

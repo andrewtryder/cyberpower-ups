@@ -1,5 +1,8 @@
 /build/
+/build-pc-test/
+/build-shared/
 /install-test/
+/install-prefix/
 /cmake-build-*/
 CMakeCache.txt
 CMakeFiles/

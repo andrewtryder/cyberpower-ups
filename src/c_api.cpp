@@ -78,7 +78,8 @@ cp_ups* cp_ups_open(const cp_device_info* info, char** err_out) {
       return nullptr;
     }
     cyberpower::DeviceInfo device;
-    device.transport = info->transport == 1 ? cyberpower::TransportKind::Serial : cyberpower::TransportKind::Hid;
+    device.transport =
+        info->transport == 1 ? cyberpower::TransportKind::Serial : cyberpower::TransportKind::Hid;
     if (info->path) device.path = info->path;
     if (info->product) device.product = info->product;
     if (info->serial_number) device.serial_number = info->serial_number;
@@ -102,9 +103,7 @@ cp_ups* cp_ups_open(const cp_device_info* info, char** err_out) {
 }
 
 void cp_ups_close(cp_ups* ups) {
-  run_c_api([&] {
-    delete as_session(ups);
-  });
+  run_c_api([&] { delete as_session(ups); });
 }
 
 void cp_ups_read_status(cp_ups* ups, cp_status* out) {

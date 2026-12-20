@@ -25,8 +25,8 @@ class HidTransport : public Transport {
     alarm_element_ = find_control_element(device_, protocol::kPagePowerDevice,
                                           protocol::kUsageAudibleAlarmControl);
     test_element_ = find_control_element(device_, protocol::kPagePowerDevice, protocol::kUsageTest);
-    IOHIDDeviceRegisterInputReportCallback(device_, report_, sizeof report_, &HidTransport::on_report,
-                                           this);
+    IOHIDDeviceRegisterInputReportCallback(device_, report_, sizeof report_,
+                                           &HidTransport::on_report, this);
     IOHIDDeviceScheduleWithRunLoop(device_, CFRunLoopGetCurrent(), kCFRunLoopDefaultMode);
     CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.05, false);
   }

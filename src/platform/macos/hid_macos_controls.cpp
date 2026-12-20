@@ -43,11 +43,12 @@ Error macos_write_control(IOHIDDeviceRef device, IOHIDElementRef element, uint32
 
   const auto payload = macos_feature_fallback_payload(report_id, value);
   const IOReturn report_rc = IOHIDDeviceSetReport(device, kIOHIDReportTypeFeature, report_id,
-                                                    payload.data(), payload.size());
+                                                  payload.data(), payload.size());
   if (raw_dump_sink() != nullptr) {
     char line[128];
-    std::snprintf(line, sizeof line, "hid setreport feature id=0x%02x usage=0x%04x value=%d rc=0x%x",
-                  report_id, usage, value, static_cast<unsigned>(report_rc));
+    std::snprintf(line, sizeof line,
+                  "hid setreport feature id=0x%02x usage=0x%04x value=%d rc=0x%x", report_id, usage,
+                  value, static_cast<unsigned>(report_rc));
     dump_raw_line(line);
   }
   return report_rc == kIOReturnSuccess ? Error::Ok : Error::Io;
