@@ -1,8 +1,13 @@
 /build/
+/build-asan/
+/build-verify/
 /build-pc-test/
 /build-shared/
 /install-test/
 /install-prefix/
+/consumer-cmake/
+/consumer-c-api
+/consumer-pkgconfig
 /cmake-build-*/
 CMakeCache.txt
 CMakeFiles/
